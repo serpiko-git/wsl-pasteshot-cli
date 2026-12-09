@@ -1,4 +1,4 @@
-BINARY = wsl-screenshot-cli
+BINARY = wsl-pasteshot-cli
 
 .PHONY: build test test-race snapshot release clean
 

@@ -1,4 +1,4 @@
-module github.com/nailuu/wsl-screenshot-cli
+module github.com/serpiko-git/wsl-pasteshot-cli
 
 go 1.25.0
 

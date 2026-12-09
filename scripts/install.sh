@@ -1,11 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
-# Install script for wsl-screenshot-cli
-# Usage: curl -fsSL https://nailu.dev/wscli/install.sh | bash
+# Install script for wsl-pasteshot-cli
+# Usage: curl -fsSL https://raw.githubusercontent.com/serpiko-git/wsl-pasteshot-cli/main/scripts/install.sh | bash
 
-REPO="Nailuu/wsl-screenshot-cli"
-BINARY="wsl-screenshot-cli"
+REPO="serpiko-git/wsl-pasteshot-cli"
+BINARY="wsl-pasteshot-cli"
+LEGACY="wsl-screenshot-cli"
+MIGRATED=false
 INSTALL_DIR="${HOME}/.local/bin"
 
 info() {
@@ -99,7 +101,7 @@ fix_path() {
 
     cat >> "${HOME}/.bashrc" << 'PATHEOF'
 
-# Added by wsl-screenshot-cli installer
+# Added by wsl-pasteshot-cli installer
 if [ -d "$HOME/.local/bin" ] && [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
@@ -109,23 +111,23 @@ PATHEOF
 }
 
 add_shell_autostart() {
-    if [ -f "${HOME}/.bashrc" ] && grep -q "wsl-screenshot-cli start" "${HOME}/.bashrc"; then
+    if [ -f "${HOME}/.bashrc" ] && grep -q "wsl-pasteshot-cli start" "${HOME}/.bashrc"; then
         success "Shell auto-start already configured in ~/.bashrc"
         return
     fi
 
     cat >> "${HOME}/.bashrc" << 'STARTEOF'
 
-# Auto-start wsl-screenshot-cli (added by installer)
-wsl-screenshot-cli start --daemon 2>/dev/null
+# Auto-start wsl-pasteshot-cli (added by installer)
+wsl-pasteshot-cli start --daemon 2>/dev/null
 STARTEOF
     success "Added auto-start to ~/.bashrc"
 }
 
 merge_json() {
     local file="$1"
-    local start_cmd="wsl-screenshot-cli start --daemon 2>/dev/null; echo 'wsl-screenshot-cli started'"
-    local stop_cmd="wsl-screenshot-cli stop 2>/dev/null"
+    local start_cmd="wsl-pasteshot-cli start --daemon 2>/dev/null; echo 'wsl-pasteshot-cli started'"
+    local stop_cmd="wsl-pasteshot-cli stop 2>/dev/null"
 
     local existing="{}"
     if [ -f "$file" ]; then
@@ -149,9 +151,9 @@ merge_json() {
         .hooks.SessionEnd //= [] |
 
         # Only add if not already present
-        (if (.hooks.SessionStart | map(.hooks[]?.command) | any(contains("wsl-screenshot-cli")))
+        (if (.hooks.SessionStart | map(.hooks[]?.command) | any(contains("wsl-pasteshot-cli")))
          then . else .hooks.SessionStart += [$start_entry] end) |
-        (if (.hooks.SessionEnd | map(.hooks[]?.command) | any(contains("wsl-screenshot-cli")))
+        (if (.hooks.SessionEnd | map(.hooks[]?.command) | any(contains("wsl-pasteshot-cli")))
          then . else .hooks.SessionEnd += [$stop_entry] end)
         '
     ) || return 1
@@ -164,7 +166,7 @@ add_claude_hooks() {
     local settings_file="${settings_dir}/settings.json"
 
     # Check for existing hooks
-    if [ -f "$settings_file" ] && grep -q "wsl-screenshot-cli" "$settings_file"; then
+    if [ -f "$settings_file" ] && grep -q "wsl-pasteshot-cli" "$settings_file"; then
         success "Claude Code hooks already configured in ${settings_file}"
         return
     fi
@@ -173,7 +175,7 @@ add_claude_hooks() {
         warn "jq is not available — cannot safely merge settings.json"
         echo ""
         echo "  Add these hooks manually to ~/.claude/settings.json:"
-        echo '  https://github.com/Nailuu/wsl-screenshot-cli#claude-code-hooks'
+        echo '  https://github.com/serpiko-git/wsl-pasteshot-cli#claude-code-hooks'
         return
     fi
 
@@ -182,7 +184,7 @@ add_claude_hooks() {
     local merged
     if ! merged=$(merge_json "$settings_file"); then
         warn "Failed to merge hooks into ${settings_file}"
-        echo "  Add hooks manually: https://github.com/Nailuu/wsl-screenshot-cli#claude-code-hooks"
+        echo "  Add hooks manually: https://github.com/serpiko-git/wsl-pasteshot-cli#claude-code-hooks"
         return
     fi
 
@@ -195,16 +197,52 @@ add_claude_hooks() {
     success "Added Claude Code hooks to ${settings_file}"
 }
 
+# Switch an existing wsl-screenshot-cli setup over to wsl-pasteshot-cli:
+# stop the old daemon and point ~/.bashrc and Claude Code hooks at the new command.
+migrate_legacy() {
+    local legacy_path=""
+    legacy_path=$(command -v "${LEGACY}" 2>/dev/null || true)
+    if [ -n "${legacy_path}" ]; then
+        info "Found ${LEGACY} at ${legacy_path} — stopping its daemon..."
+        "${legacy_path}" stop &>/dev/null || true
+    fi
+
+    if [ -f "${HOME}/.bashrc" ] && grep -q "${LEGACY}" "${HOME}/.bashrc"; then
+        cp "${HOME}/.bashrc" "${HOME}/.bashrc.bak-${BINARY}"
+        sed -i "s/${LEGACY}/${BINARY}/g" "${HOME}/.bashrc"
+        success "Switched ~/.bashrc auto-start to ${BINARY} (backup: ~/.bashrc.bak-${BINARY})"
+        MIGRATED=true
+    fi
+
+    local settings="${HOME}/.claude/settings.json"
+    if [ -f "${settings}" ] && grep -q "\"command\".*${LEGACY}" "${settings}"; then
+        cp "${settings}" "${settings}.bak-${BINARY}"
+        sed -i "/\"command\"/s/${LEGACY}/${BINARY}/g" "${settings}"
+        success "Switched Claude Code hooks to ${BINARY} (backup: ${settings}.bak-${BINARY})"
+        MIGRATED=true
+    fi
+
+    if [ "${MIGRATED}" = "true" ]; then
+        "${INSTALL_DIR}/${BINARY}" start --daemon --quiet &>/dev/null || true
+        success "Started ${BINARY} daemon"
+    fi
+
+    if [ -n "${legacy_path}" ]; then
+        info "The old binary is still at ${legacy_path}. Remove it when you no longer need it:"
+        echo "  rm ${legacy_path}"
+    fi
+}
+
 setup_menu() {
     if [ "$INTERACTIVE" = "false" ]; then
         echo ""
         info "Non-interactive mode — skipping auto-start setup."
-        echo "  To configure later, see: https://github.com/Nailuu/wsl-screenshot-cli#auto-start"
+        echo "  To configure later, see: https://github.com/serpiko-git/wsl-pasteshot-cli#auto-start"
         return
     fi
 
     echo ""
-    info "How would you like to auto-start wsl-screenshot-cli?"
+    info "How would you like to auto-start wsl-pasteshot-cli?"
     echo ""
     echo "  1) Add to shell profile (~/.bashrc)"
     echo "  2) Add Claude Code hooks (~/.claude/settings.json)"
@@ -234,11 +272,11 @@ setup_menu() {
             ;;
         4)
             info "Skipped. Configure auto-start later:"
-            echo "  https://github.com/Nailuu/wsl-screenshot-cli#auto-start"
+            echo "  https://github.com/serpiko-git/wsl-pasteshot-cli#auto-start"
             ;;
         *)
             warn "Invalid selection '${choice}' — skipping auto-start setup."
-            echo "  Configure later: https://github.com/Nailuu/wsl-screenshot-cli#auto-start"
+            echo "  Configure later: https://github.com/serpiko-git/wsl-pasteshot-cli#auto-start"
             ;;
     esac
 }
@@ -337,11 +375,12 @@ main() {
     fi
 
     fix_path
+    migrate_legacy
 
     echo ""
     info "Installation complete! Run '${BINARY} --help' to get started."
 
-    if [ "$IS_FRESH_INSTALL" = "true" ]; then
+    if [ "$IS_FRESH_INSTALL" = "true" ] && [ "$MIGRATED" = "false" ]; then
         setup_menu
     fi
 }

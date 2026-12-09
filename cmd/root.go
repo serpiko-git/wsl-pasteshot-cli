@@ -11,10 +11,10 @@ import (
 var version = "dev"
 
 var rootCmd = &cobra.Command{
-	Use:     "wsl-screenshot-cli",
+	Use:     "wsl-pasteshot-cli",
 	Version: version,
 	Short: "Monitor the Windows clipboard for screenshots, making them pasteable in WSL while preserving Windows paste functionality",
-	Long: `wsl-screenshot-cli monitors the Windows clipboard for screenshots, making
+	Long: `wsl-pasteshot-cli monitors the Windows clipboard for screenshots, making
 them pasteable in WSL (e.g. Claude Code CLI, Codex CLI, ...) while preserving
 Windows paste functionality.
 

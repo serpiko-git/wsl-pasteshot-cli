@@ -5,7 +5,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/nailuu/wsl-screenshot-cli/cmd"
+	"github.com/serpiko-git/wsl-pasteshot-cli/cmd"
 )
 
 func main() {

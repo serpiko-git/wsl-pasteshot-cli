@@ -2,7 +2,7 @@
 version: 2
 
 builds:
-  - binary: wsl-screenshot-cli
+  - binary: wsl-pasteshot-cli
     main: .
     env:
       - CGO_ENABLED=0
@@ -15,7 +15,7 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/nailuu/wsl-screenshot-cli/cmd.version={{.Version}}
+      - -X github.com/serpiko-git/wsl-pasteshot-cli/cmd.version={{.Version}}
 
 archives:
   - formats: ['tar.gz']
@@ -39,8 +39,8 @@ changelog:
 
 release:
   github:
-    owner: Nailuu
-    name: wsl-screenshot-cli
+    owner: serpiko-git
+    name: wsl-pasteshot-cli
   draft: false
   prerelease: auto
   name_template: "v{{.Version}}"

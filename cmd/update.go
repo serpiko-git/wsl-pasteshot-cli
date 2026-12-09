@@ -7,14 +7,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nailuu/wsl-screenshot-cli/internal/daemon"
+	"github.com/serpiko-git/wsl-pasteshot-cli/internal/daemon"
 )
 
-const installScriptURL = "https://nailu.dev/wscli/install.sh"
+const installScriptURL = "https://raw.githubusercontent.com/serpiko-git/wsl-pasteshot-cli/main/scripts/install.sh"
 
 var updateCmd = &cobra.Command{
 	Use:   "update",
-	Short: "Update wsl-screenshot-cli to the latest version",
+	Short: "Update wsl-pasteshot-cli to the latest version",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if _, err := exec.LookPath("curl"); err != nil {
@@ -35,7 +35,7 @@ var updateCmd = &cobra.Command{
 		}
 
 		if daemonWasRunning {
-			fmt.Fprintln(cmd.OutOrStdout(), "\nDaemon was stopped for the update. Restart it with: wsl-screenshot-cli start --daemon")
+			fmt.Fprintln(cmd.OutOrStdout(), "\nDaemon was stopped for the update. Restart it with: wsl-pasteshot-cli start --daemon")
 		}
 
 		return nil

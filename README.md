@@ -1,6 +1,6 @@
-# wsl-screenshot-cli
+# wsl-pasteshot-cli
 
-[![downloads](https://img.shields.io/github/downloads/Nailuu/wsl-screenshot-cli/total)](https://github.com/Nailuu/wsl-screenshot-cli/releases)
+[![release](https://img.shields.io/github/v/release/serpiko-git/wsl-pasteshot-cli)](https://github.com/serpiko-git/wsl-pasteshot-cli/releases) · [한국어](README.ko.md)
 
 CLI tool that monitors the Windows clipboard for screenshots, making them pasteable in WSL (e.g. Claude Code CLI, Codex CLI, ...) while preserving Windows paste functionality.
 
@@ -8,13 +8,17 @@ Take a screenshot on Windows, then paste in your WSL terminal — you get a file
 
 ![Demo](assets/demo.gif)
 
+> **wsl-pasteshot-cli** is a fork of [Nailuu/wsl-screenshot-cli](https://github.com/Nailuu/wsl-screenshot-cli) (MIT).
+> It adds a fix for Office copies: PowerPoint/Word/Visio shapes copied while the daemon runs
+> now paste back as editable shapes instead of a single flattened picture. See [CHANGELOG](CHANGELOG.md).
+
 ### Quick Start
 
 ```bash
-wsl-screenshot-cli start --daemon   # start monitoring
-wsl-screenshot-cli status           # check it's running
-wsl-screenshot-cli stop             # stop monitoring
-wsl-screenshot-cli update           # update to latest version
+wsl-pasteshot-cli start --daemon   # start monitoring
+wsl-pasteshot-cli status           # check it's running
+wsl-pasteshot-cli stop             # stop monitoring
+wsl-pasteshot-cli update           # update to latest version
 ```
 
 ## Installation
@@ -22,23 +26,27 @@ wsl-screenshot-cli update           # update to latest version
 ### Quick install (recommended)
 
 ```bash
-curl -fsSL https://nailu.dev/wscli/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/serpiko-git/wsl-pasteshot-cli/main/scripts/install.sh | bash
 ```
 
 This downloads the latest binary to `~/.local/bin/`. No Go toolchain required.
 
+**Coming from wsl-screenshot-cli?** Run the same command. The installer stops the old daemon,
+switches your `~/.bashrc` auto-start and Claude Code hooks to `wsl-pasteshot-cli` (backups are kept as
+`*.bak-wsl-pasteshot-cli`), and tells you where the old binary is so you can remove it.
+
 ### Via Go
 
 ```bash
-go install github.com/nailuu/wsl-screenshot-cli@latest
+go install github.com/serpiko-git/wsl-pasteshot-cli@latest
 ```
 
 ### From source
 
 ```bash
-git clone https://github.com/Nailuu/wsl-screenshot-cli.git
-cd wsl-screenshot-cli
-go build -o wsl-screenshot-cli .
+git clone https://github.com/serpiko-git/wsl-pasteshot-cli.git
+cd wsl-pasteshot-cli
+go build -o wsl-pasteshot-cli .
 ```
 
 ### Auto-start options
@@ -46,7 +54,7 @@ go build -o wsl-screenshot-cli .
 **Option 1** — Auto-start with your shell (add to `~/.bashrc` or `~/.zshrc`):
 
 ```bash
-wsl-screenshot-cli start --daemon --quiet
+wsl-pasteshot-cli start --daemon --quiet
 ```
 
 > **Tip:** The `--quiet` flag prevents the `Polling process is already running` message from appearing each time you open a new terminal.
@@ -69,7 +77,7 @@ wsl-screenshot-cli start --daemon --quiet
         "hooks": [
           {
             "type": "command",
-            "command": "wsl-screenshot-cli start --daemon --quiet 2>/dev/null; echo 'wsl-screenshot-cli started'"
+            "command": "wsl-pasteshot-cli start --daemon --quiet 2>/dev/null; echo 'wsl-pasteshot-cli started'"
           }
         ]
       }
@@ -80,7 +88,7 @@ wsl-screenshot-cli start --daemon --quiet
         "hooks": [
           {
             "type": "command",
-            "command": "wsl-screenshot-cli stop 2>/dev/null"
+            "command": "wsl-pasteshot-cli stop 2>/dev/null"
           }
         ]
       }
@@ -94,7 +102,7 @@ wsl-screenshot-cli start --daemon --quiet
 ```mermaid
 graph LR
     subgraph WSL
-        CLI["wsl-screenshot-cli"]
+        CLI["wsl-pasteshot-cli"]
         Poller
         GoClient["Clipboard Client"]
     end
@@ -132,7 +140,7 @@ After a screenshot is captured, the clipboard contains three formats simultaneou
 
 | Where you paste | Clipboard format | What you get |
 |---|---|---|
-| WSL terminal (Ctrl+Shift+V) | `CF_UNICODETEXT` | File path: `/tmp/.wsl-screenshot-cli/<hash>.png` |
+| WSL terminal (Ctrl+Shift+V) | `CF_UNICODETEXT` | File path: `/tmp/.wsl-pasteshot-cli/<hash>.png` |
 | Windows image app (Paint, etc.) | `CF_BITMAP` | The screenshot as an image |
 | Windows Explorer / file dialog | `CF_HDROP` | The PNG file (paste-as-file) |
 
@@ -142,50 +150,50 @@ After a screenshot is captured, the clipboard contains three formats simultaneou
 
 ```bash
 # Foreground (useful for debugging)
-wsl-screenshot-cli start
+wsl-pasteshot-cli start
 
 # Background daemon (typical usage)
-wsl-screenshot-cli start --daemon
+wsl-pasteshot-cli start --daemon
 
 # Custom interval and output directory
-wsl-screenshot-cli start --daemon --interval 1000 --output ~/screenshots/
+wsl-pasteshot-cli start --daemon --interval 1000 --output ~/screenshots/
 
 # Debug mode — logs all PowerShell I/O
-wsl-screenshot-cli start --verbose
+wsl-pasteshot-cli start --verbose
 ```
 
 | Flag | Short | Default | Description |
 |---|---|---|---|
 | `--daemon` | `-d` | `false` | Run as a background daemon |
 | `--interval` | `-i` | `250` | Polling interval in ms (100–5000) |
-| `--output` | `-o` | `/tmp/.wsl-screenshot-cli/` | Directory to store PNGs |
+| `--output` | `-o` | `/tmp/.wsl-pasteshot-cli/` | Directory to store PNGs |
 | `--quiet` | `-q` | `false` | Suppress informational messages |
 | `--verbose` | `-v` | `false` | Log all PowerShell I/O for debugging |
 
 ### Status
 
 ```bash
-$ wsl-screenshot-cli status
+$ wsl-pasteshot-cli status
 Status:       running
 PID:          12345
 Uptime:       2h 15m 30s
 CPU usage:    2.5%
 Memory:       45.2 MB
 Screenshots:  127
-Output dir:   /tmp/.wsl-screenshot-cli/
-Log file:     /tmp/.wsl-screenshot-cli.log
+Output dir:   /tmp/.wsl-pasteshot-cli/
+Log file:     /tmp/.wsl-pasteshot-cli.log
 ```
 
 ### Stop
 
 ```bash
-wsl-screenshot-cli stop
+wsl-pasteshot-cli stop
 ```
 
 ### Update
 
 ```bash
-wsl-screenshot-cli update
+wsl-pasteshot-cli update
 ```
 
 Updates to the latest release from GitHub. If the daemon is running, it will be stopped before updating. Re-running the install script when already on the latest version will skip the download.

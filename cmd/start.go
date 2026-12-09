@@ -9,11 +9,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nailuu/wsl-screenshot-cli/internal/clipboard"
-	"github.com/nailuu/wsl-screenshot-cli/internal/daemon"
-	"github.com/nailuu/wsl-screenshot-cli/internal/platform"
-	"github.com/nailuu/wsl-screenshot-cli/internal/poller"
-	versioncheck "github.com/nailuu/wsl-screenshot-cli/internal/version"
+	"github.com/serpiko-git/wsl-pasteshot-cli/internal/clipboard"
+	"github.com/serpiko-git/wsl-pasteshot-cli/internal/daemon"
+	"github.com/serpiko-git/wsl-pasteshot-cli/internal/platform"
+	"github.com/serpiko-git/wsl-pasteshot-cli/internal/poller"
+	versioncheck "github.com/serpiko-git/wsl-pasteshot-cli/internal/version"
 )
 
 var interval int
@@ -32,7 +32,7 @@ var startCmd = &cobra.Command{
 		}
 
 		if latest, err := versioncheck.CheckForUpdate(version); err == nil && latest != "" {
-			fmt.Fprintf(cmd.OutOrStdout(), "\nNew update available (v%s), run `wsl-screenshot-cli update` to install it.\n\n", latest)
+			fmt.Fprintf(cmd.OutOrStdout(), "\nNew update available (v%s), run `wsl-pasteshot-cli update` to install it.\n\n", latest)
 		}
 
 		if interval < 100 || interval > 5000 {
@@ -67,7 +67,7 @@ func init() {
 	rootCmd.AddCommand(startCmd)
 
 	startCmd.Flags().IntVarP(&interval, "interval", "i", 250, "Clipboard polling interval in ms (100-5000)")
-	startCmd.Flags().StringVarP(&outputDir, "output", "o", "/tmp/.wsl-screenshot-cli/", "Directory to store PNGs")
+	startCmd.Flags().StringVarP(&outputDir, "output", "o", "/tmp/.wsl-pasteshot-cli/", "Directory to store PNGs")
 	startCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Log all PowerShell I/O for debugging")
 	startCmd.Flags().BoolVarP(&daemonize, "daemon", "d", false, "Run as a background daemon")
 	startCmd.Flags().BoolVarP(&quiet, "quiet", "q", false, "Suppress informational messages")

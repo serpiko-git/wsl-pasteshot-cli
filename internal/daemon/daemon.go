@@ -16,10 +16,10 @@ import (
 // Output is the writer for user-facing messages. Tests can set it to io.Discard.
 var Output io.Writer = os.Stdout
 
-var PidFile = "/tmp/.wsl-screenshot-cli.pid"
-var LogFile = "/tmp/.wsl-screenshot-cli.log"
-var StateFile = "/tmp/.wsl-screenshot-cli.state"
-var DefaultOutputDir = "/tmp/.wsl-screenshot-cli/"
+var PidFile = "/tmp/.wsl-pasteshot-cli.pid"
+var LogFile = "/tmp/.wsl-pasteshot-cli.log"
+var StateFile = "/tmp/.wsl-pasteshot-cli.state"
+var DefaultOutputDir = "/tmp/.wsl-pasteshot-cli/"
 
 // readOutputDir reads the persisted output directory from the state file,
 // falling back to DefaultOutputDir if the file is missing or empty.
@@ -111,7 +111,7 @@ func Daemonize(interval int, outputDir string, verbose bool) error {
 	}
 	_ = logF.Close()
 
-	fmt.Fprintf(Output, "Polling process started (PID %d). Run 'wsl-screenshot-cli status' to check status.\n", child.Process.Pid)
+	fmt.Fprintf(Output, "Polling process started (PID %d). Run 'wsl-pasteshot-cli status' to check status.\n", child.Process.Pid)
 	return nil
 }
 
